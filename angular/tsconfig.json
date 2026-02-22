@@ -4,6 +4,9 @@
   "compileOnSave": false,
   "compilerOptions": {
     "strict": true,
+    "types": [
+      "node"
+    ],
     "paths": {
       "fspy-calibrator": [
         "./dist/fspy-calibrator"
