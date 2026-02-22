@@ -42,7 +42,7 @@ Implement the right results panel — reads `solverResult` and `resultDisplaySet
 - `ng build fspy-calibrator` compiles cleanly
 
 ## References
-- `spec:6b3208f0-528c-4713-be56-93d9b3e16bc7/d2ae78d3-62e1-4693-86ad-dc7e79860484` — Core Flow 6
+- `spec:6b3208f0-528c-4713-be56-93d9b3e16bc7/d2ae78d3-62e1-4693-86ad-dc7e79860484` — [Core Flow 6](angular\docs\Core_Flows_—_Angular_fSpy_Camera_Calibration_Component.md) 
 - `file:src/gui/components/result-panel/result-panel.tsx`
 - `file:src/gui/components/result-panel/table-row.tsx`
 - `file:src/gui/components/result-panel/bullet-list.tsx`
