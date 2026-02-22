@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, ElementRef, Injector, OnDestroy, ViewChild, effect, runInInjectionContext } from '@angular/core'
+import { NgIf, NgStyle } from '@angular/common'
 
 import Konva from 'konva'
 
@@ -17,6 +18,7 @@ import { GlobalSettings, Overlay3DGuide } from '../types/global-settings'
 @Component({
   selector: 'fspy-control-points-canvas',
   standalone: true,
+  imports: [NgIf, NgStyle],
   templateUrl: './control-points-canvas.component.html',
   styleUrls: ['./control-points-canvas.component.css']
 })
