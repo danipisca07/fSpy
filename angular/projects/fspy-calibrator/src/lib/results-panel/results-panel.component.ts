@@ -77,6 +77,18 @@ export class ResultsPanelComponent {
     return factor * params.verticalFieldOfView
   }
 
+  get cameraPosition(): { x: number; y: number; z: number } | null {
+    const params = this.cameraParameters
+    if (!params) {
+      return null
+    }
+    return {
+      x: params.cameraTransform.matrix[0][3],
+      y: params.cameraTransform.matrix[1][3],
+      z: params.cameraTransform.matrix[2][3]
+    }
+  }
+
   get orientationComponents(): { x: number; y: number; z: number; w: number; labelW: string } | null {
     const params = this.cameraParameters
     if (!params) {
@@ -182,4 +194,3 @@ export class ResultsPanelComponent {
     return Palette.green
   }
 }
-

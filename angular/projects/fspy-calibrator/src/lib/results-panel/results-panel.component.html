@@ -87,6 +87,31 @@
     </div>
   </div>
 
+  <div *ngIf="isResultValid && cameraPosition as pos" class="panel-section bottom-border">
+    <div class="panel-group-title">Camera position</div>
+    <div class="table-row first-row">
+      <div class="table-title">x</div>
+      <div class="table-value">
+        {{ pos.x }}
+        <button class="copy-button" (click)="copyText('' + pos.x)">Copy</button>
+      </div>
+    </div>
+    <div class="table-row">
+      <div class="table-title">y</div>
+      <div class="table-value">
+        {{ pos.y }}
+        <button class="copy-button" (click)="copyText('' + pos.y)">Copy</button>
+      </div>
+    </div>
+    <div class="table-row last-row">
+      <div class="table-title">z</div>
+      <div class="table-value">
+        {{ pos.z }}
+        <button class="copy-button" (click)="copyText('' + pos.z)">Copy</button>
+      </div>
+    </div>
+  </div>
+
   <div *ngIf="isResultValid && orientationComponents as orient" class="panel-section bottom-border">
     <div class="panel-group-title">Camera orientation</div>
     <div class="toggle-row">
@@ -212,4 +237,3 @@
     </div>
   </div>
 </div>
-
