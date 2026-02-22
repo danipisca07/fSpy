@@ -12,6 +12,7 @@ import MathUtil from '../solver/math-util'
 import AABBOps from '../solver/aabb-ops'
 import { CameraParameters, SolverResult } from '../solver/solver-result'
 import Vector3D from '../solver/vector-3d'
+import Solver from '../solver/solver'
 import { Axis, CalibrationSettingsBase, PrincipalPointMode2VP } from '../types/calibration-settings'
 import { GlobalSettings, Overlay3DGuide } from '../types/global-settings'
 
@@ -41,6 +42,10 @@ export class ControlPointsCanvasComponent implements AfterViewInit, OnDestroy {
   private vp2ExtLines: Konva.Line[] = []
   private originRect!: Konva.Rect
   private principalPointCircle!: Konva.Circle
+  private referenceDistanceAnchorRect!: Konva.Rect
+  private referenceDistanceHandle0!: Konva.Circle
+  private referenceDistanceHandle1!: Konva.Circle
+  private referenceDistanceLine!: Konva.Line
   private overlayNodes: Konva.Line[] = []
 
   private containerWidth = 0
@@ -231,6 +236,38 @@ export class ControlPointsCanvasComponent implements AfterViewInit, OnDestroy {
       draggable: true
     })
     this.controlLayer.add(this.principalPointCircle)
+
+    this.referenceDistanceAnchorRect = new Konva.Rect({
+      width: 10,
+      height: 10,
+      fill: Palette.referenceDistanceControlColor,
+      offsetX: 5,
+      offsetY: 5,
+      draggable: true
+    })
+    this.controlLayer.add(this.referenceDistanceAnchorRect)
+
+    this.referenceDistanceHandle0 = new Konva.Circle({
+      radius: 5,
+      fill: Palette.referenceDistanceControlColor,
+      stroke: Palette.referenceDistanceControlColor,
+      draggable: true
+    })
+    this.controlLayer.add(this.referenceDistanceHandle0)
+
+    this.referenceDistanceHandle1 = new Konva.Circle({
+      radius: 5,
+      fill: Palette.referenceDistanceControlColor,
+      stroke: Palette.referenceDistanceControlColor,
+      draggable: true
+    })
+    this.controlLayer.add(this.referenceDistanceHandle1)
+
+    this.referenceDistanceLine = new Konva.Line({
+      strokeWidth: 1,
+      stroke: Palette.referenceDistanceControlColor
+    })
+    this.controlLayer.add(this.referenceDistanceLine)
   }
 
   private wireDragEvents() {
@@ -298,6 +335,89 @@ export class ControlPointsCanvasComponent implements AfterViewInit, OnDestroy {
     this.principalPointCircle.on('dragend', () => {
       this.isDragging = false
     })
+
+    this.referenceDistanceAnchorRect.on('dragmove', () => {
+      this.isDragging = true
+      const relPos = this.abs2RelPoint({ x: this.referenceDistanceAnchorRect.x(), y: this.referenceDistanceAnchorRect.y() })
+      this.service.setReferenceDistanceAnchor(relPos)
+      this.magnifyingGlassPosition = this.clampedAbsPoint({
+        x: this.referenceDistanceAnchorRect.x(),
+        y: this.referenceDistanceAnchorRect.y()
+      })
+    })
+    this.referenceDistanceAnchorRect.on('dragend', () => {
+      this.isDragging = false
+    })
+
+    this.referenceDistanceHandle0.on('dragmove', () => {
+      this.isDragging = true
+      const baseState = this.service.controlPointsStateBase()
+      const settingsBase = this.service.calibrationSettingsBase()
+      const solverResult = this.service.solverResult()
+      const imageState = this.service.imageState()
+
+      if (settingsBase.referenceDistanceAxis === null || !solverResult.cameraParameters) {
+        return
+      }
+
+      const vpIndex = Solver.vanishingPointIndexForAxis(
+        settingsBase.referenceDistanceAxis,
+        solverResult.cameraParameters.vanishingPointAxes
+      )
+      const vpRel = CoordinatesUtil.convert(
+        solverResult.cameraParameters.vanishingPoints[vpIndex],
+        ImageCoordinateFrame.ImagePlane,
+        ImageCoordinateFrame.Relative,
+        imageState.width!,
+        imageState.height!
+      )
+      const anchorToVpDir = MathUtil.normalized(MathUtil.difference(vpRel, baseState.referenceDistanceAnchor))
+      const handleRelPos = this.abs2RelPoint({ x: this.referenceDistanceHandle0.x(), y: this.referenceDistanceHandle0.y() })
+      const offset = MathUtil.dot(MathUtil.difference(handleRelPos, baseState.referenceDistanceAnchor), anchorToVpDir)
+      this.service.setReferenceDistanceHandle(0, offset)
+      this.magnifyingGlassPosition = this.clampedAbsPoint({
+        x: this.referenceDistanceHandle0.x(),
+        y: this.referenceDistanceHandle0.y()
+      })
+    })
+    this.referenceDistanceHandle0.on('dragend', () => {
+      this.isDragging = false
+    })
+
+    this.referenceDistanceHandle1.on('dragmove', () => {
+      this.isDragging = true
+      const baseState = this.service.controlPointsStateBase()
+      const settingsBase = this.service.calibrationSettingsBase()
+      const solverResult = this.service.solverResult()
+      const imageState = this.service.imageState()
+
+      if (settingsBase.referenceDistanceAxis === null || !solverResult.cameraParameters) {
+        return
+      }
+
+      const vpIndex = Solver.vanishingPointIndexForAxis(
+        settingsBase.referenceDistanceAxis,
+        solverResult.cameraParameters.vanishingPointAxes
+      )
+      const vpRel = CoordinatesUtil.convert(
+        solverResult.cameraParameters.vanishingPoints[vpIndex],
+        ImageCoordinateFrame.ImagePlane,
+        ImageCoordinateFrame.Relative,
+        imageState.width!,
+        imageState.height!
+      )
+      const anchorToVpDir = MathUtil.normalized(MathUtil.difference(vpRel, baseState.referenceDistanceAnchor))
+      const handleRelPos = this.abs2RelPoint({ x: this.referenceDistanceHandle1.x(), y: this.referenceDistanceHandle1.y() })
+      const offset = MathUtil.dot(MathUtil.difference(handleRelPos, baseState.referenceDistanceAnchor), anchorToVpDir)
+      this.service.setReferenceDistanceHandle(1, offset)
+      this.magnifyingGlassPosition = this.clampedAbsPoint({
+        x: this.referenceDistanceHandle1.x(),
+        y: this.referenceDistanceHandle1.y()
+      })
+    })
+    this.referenceDistanceHandle1.on('dragend', () => {
+      this.isDragging = false
+    })
   }
 
   private registerEffects() {
@@ -350,6 +470,14 @@ export class ControlPointsCanvasComponent implements AfterViewInit, OnDestroy {
       const calibrationSettingsBase = this.service.calibrationSettingsBase()
       this.updateOverlay(solverResult, globalSettings, calibrationSettingsBase)
     })
+
+    effect(() => {
+      const opacity = this.service.globalSettings().imageOpacity
+      if (this.konvaImage) {
+        this.konvaImage.opacity(opacity)
+        this.imageLayer.batchDraw()
+      }
+    })
   }
 
   private updateControlPoints() {
@@ -363,6 +491,7 @@ export class ControlPointsCanvasComponent implements AfterViewInit, OnDestroy {
     const settingsBase = this.service.calibrationSettingsBase()
     const settings2VP = this.service.calibrationSettings2VP()
     const solverResult = this.service.solverResult()
+    const imageState = this.service.imageState()
 
     const vp1Segments = baseState.firstVanishingPoint.lineSegments
     for (let s = 0; s < 2; s++) {
@@ -486,6 +615,41 @@ export class ControlPointsCanvasComponent implements AfterViewInit, OnDestroy {
       circle.stroke(thirdVpColorUpdated)
     })
     this.thirdVpLines.forEach(line => line.stroke(thirdVpColorUpdated))
+
+    const referenceAxis = settingsBase.referenceDistanceAxis
+    const showRefDistance = referenceAxis !== null && !!solverResult.cameraParameters
+
+    if (showRefDistance && solverResult.cameraParameters) {
+      const anchorAbs = this.rel2AbsPoint(baseState.referenceDistanceAnchor)
+      this.referenceDistanceAnchorRect.position(anchorAbs)
+      this.referenceDistanceAnchorRect.visible(true)
+
+      const [h0Rel, h1Rel] = Solver.referenceDistanceHandlesRelativePositions(
+        baseState,
+        referenceAxis!,
+        solverResult.cameraParameters.vanishingPoints,
+        solverResult.cameraParameters.vanishingPointAxes,
+        imageState.width!,
+        imageState.height!
+      )
+
+      const h0Abs = this.rel2AbsPoint(h0Rel)
+      const h1Abs = this.rel2AbsPoint(h1Rel)
+
+      this.referenceDistanceHandle0.position(h0Abs)
+      this.referenceDistanceHandle0.visible(true)
+
+      this.referenceDistanceHandle1.position(h1Abs)
+      this.referenceDistanceHandle1.visible(true)
+
+      this.referenceDistanceLine.points([h0Abs.x, h0Abs.y, h1Abs.x, h1Abs.y])
+      this.referenceDistanceLine.visible(true)
+    } else {
+      this.referenceDistanceAnchorRect.visible(false)
+      this.referenceDistanceHandle0.visible(false)
+      this.referenceDistanceHandle1.visible(false)
+      this.referenceDistanceLine.visible(false)
+    }
 
     this.controlLayer.batchDraw()
   }

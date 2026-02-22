@@ -1,3 +1,4 @@
+// @vitest-environment node
 import Solver from '../lib/solver/solver'
 import { ImageState } from '../lib/types/image-state'
 import { CameraParameters } from '../lib/solver/solver-result'
@@ -18,7 +19,7 @@ function makeImageState(expected: CameraParameters | null): ImageState {
   }
 }
 
-function expectClose(actual: number, expected: number, field: string) {
+function expectClose(actual: number, expected: number, _field: string) {
   const diff = Math.abs(actual - expected)
   expect(diff).toBeLessThanOrEqual(TOLERANCE)
 }

@@ -32,7 +32,7 @@ export class FspyFileParser {
       throw new Error('Invalid .fspy file: missing magic header')
     }
 
-    const version = buffer.readUInt32LE(4)
+    const _version = buffer.readUInt32LE(4)
     const stateSize = buffer.readUInt32LE(8)
     const imageSize = buffer.readUInt32LE(12)
 
@@ -56,4 +56,3 @@ export class FspyFileParser {
     return savedState
   }
 }
-
