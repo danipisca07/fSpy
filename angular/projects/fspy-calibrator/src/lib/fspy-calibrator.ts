@@ -6,6 +6,7 @@ import { SettingsPanelComponent } from './settings-panel/settings-panel.componen
 import { ControlPointsCanvasComponent } from './control-points-canvas/control-points-canvas.component'
 import { ResultsPanelComponent } from './results-panel/results-panel.component'
 import { CameraParameters } from './solver/solver-result'
+import { ThreeCameraConfig, createThreeCameraConfig } from './three-camera-config'
 import { defaultImageState } from './defaults/image-state'
 
 @Component({
@@ -66,7 +67,9 @@ import { defaultImageState } from './defaults/image-state'
 })
 export class CalibratorComponent implements OnChanges, OnDestroy {
   @Input() imageUrl: string | null = null
+  @Input() cameraDistanceScale = 10
   @Output() calibrationChange = new EventEmitter<CameraParameters | null>()
+  @Output() threeCameraChange = new EventEmitter<ThreeCameraConfig | null>()
 
   private solverEffectRef: EffectRef
 
@@ -77,8 +80,10 @@ export class CalibratorComponent implements OnChanges, OnDestroy {
       const params = solverResult.cameraParameters
       if (!imageState.url || !params) {
         this.calibrationChange.emit(null)
+        this.threeCameraChange.emit(null)
       } else {
         this.calibrationChange.emit(params)
+        this.threeCameraChange.emit(createThreeCameraConfig(params))
       }
     })
   }
@@ -89,6 +94,7 @@ export class CalibratorComponent implements OnChanges, OnDestroy {
       if (!url) {
         this.service.setImageState(structuredClone(defaultImageState))
         this.calibrationChange.emit(null)
+        this.threeCameraChange.emit(null)
         return
       }
 
@@ -104,8 +110,13 @@ export class CalibratorComponent implements OnChanges, OnDestroy {
       img.onerror = () => {
         this.service.setImageState(structuredClone(defaultImageState))
         this.calibrationChange.emit(null)
+        this.threeCameraChange.emit(null)
       }
       img.src = url
+    }
+
+    if (changes['cameraDistanceScale']) {
+      this.service.setCameraDistanceScale(this.cameraDistanceScale)
     }
   }
 

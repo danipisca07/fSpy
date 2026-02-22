@@ -166,7 +166,8 @@ export default class Solver {
       secondVanishingPoint,
       relativeFocalLength,
       imageWidth,
-      imageHeight
+      imageHeight,
+      Solver.DEFAULT_CAMERA_DISTANCE_SCALE
     )
 
     return result
@@ -177,7 +178,8 @@ export default class Solver {
     settings2VP: CalibrationSettings2VP,
     controlPointsBase: ControlPointsStateBase,
     controlPoints2VP: ControlPointsState2VP,
-    image: ImageState
+    image: ImageState,
+    cameraDistanceScale: number
   ): SolverResult {
     let result = this.blankSolverResult()
 
@@ -261,7 +263,6 @@ export default class Solver {
     }
     this.validateVanishingPointAccuracy(vanishingPointStatesToCheck, result.warnings)
 
-    // compute camera parameters
     result.cameraParameters = this.computeCameraParameters(
       result,
       controlPointsBase,
@@ -271,7 +272,8 @@ export default class Solver {
       inputVanishingPoints[1],
       fRelative,
       imageWidth,
-      imageHeight
+      imageHeight,
+      cameraDistanceScale
     )
 
     return result
@@ -663,7 +665,8 @@ export default class Solver {
     settings: CalibrationSettingsBase,
     imageWidth: number,
     imageHeight: number,
-    cameraParameters: CameraParameters
+    cameraParameters: CameraParameters,
+    cameraDistanceScale: number
   ): void {
     // The 3D origin in image plane coordinates
     let origin = CoordinatesUtil.convert(
@@ -679,7 +682,7 @@ export default class Solver {
       k * (origin.x - cameraParameters.principalPoint.x),
       k * (origin.y - cameraParameters.principalPoint.y),
       -1
-    ).multipliedByScalar(this.DEFAULT_CAMERA_DISTANCE_SCALE)
+    ).multipliedByScalar(cameraDistanceScale)
 
     // Set a default translation vector
     cameraParameters.viewTransform.matrix[0][3] = origin3D.x
@@ -743,7 +746,8 @@ export default class Solver {
     vp2: Point2D,
     relativeFocalLength: number,
     imageWidth: number,
-    imageHeight: number
+    imageHeight: number,
+    cameraDistanceScale: number
   ): CameraParameters | null {
 
     let cameraParameters: CameraParameters = {
@@ -824,13 +828,7 @@ export default class Solver {
 
     cameraParameters.viewTransform = axisAssignmentMatrix.leftMultiplied(cameraRotationMatrix)
 
-    this.computeTranslationVector(
-      controlPoints,
-      settings,
-      imageWidth,
-      imageHeight,
-      cameraParameters
-    )
+    this.computeTranslationVector(controlPoints, settings, imageWidth, imageHeight, cameraParameters, cameraDistanceScale)
 
     cameraParameters.cameraTransform = cameraParameters.viewTransform.inverted()
 

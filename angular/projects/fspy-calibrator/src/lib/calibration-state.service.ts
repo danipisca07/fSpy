@@ -23,6 +23,7 @@ export class CalibrationStateService {
   controlPointsStateBase: WritableSignal<ControlPointsStateBase> = signal(structuredClone(defaultControlPointsStateBase))
   controlPointsState2VP: WritableSignal<ControlPointsState2VP> = signal(structuredClone(defaultControlPointsState2VP))
   imageState: WritableSignal<ImageState> = signal(structuredClone(defaultImageState))
+  cameraDistanceScale: WritableSignal<number> = signal(Solver.DEFAULT_CAMERA_DISTANCE_SCALE)
   solverResult: WritableSignal<SolverResult> = signal(structuredClone(defaultSolverResult))
   resultDisplaySettings: WritableSignal<ResultDisplaySettings> = signal(structuredClone(defaultResultDisplaySettings))
 
@@ -33,9 +34,10 @@ export class CalibrationStateService {
       const settings2VP = this.calibrationSettings2VP()
       const cpBase = this.controlPointsStateBase()
       const cp2VP = this.controlPointsState2VP()
+      const cameraDistanceScale = this.cameraDistanceScale()
 
       setTimeout(() => {
-        const result = Solver.solve2VP(settingsBase, settings2VP, cpBase, cp2VP, imgState)
+        const result = Solver.solve2VP(settingsBase, settings2VP, cpBase, cp2VP, imgState, cameraDistanceScale)
         this.solverResult.set(result)
       }, 0)
     })
@@ -203,6 +205,10 @@ export class CalibrationStateService {
     this.imageState.set(state)
   }
 
+  setCameraDistanceScale(cameraDistanceScale: number) {
+    this.cameraDistanceScale.set(cameraDistanceScale)
+  }
+
   setOrientationFormat(format: OrientationFormat) {
     this.resultDisplaySettings.update(state => ({
       ...state,
@@ -231,4 +237,3 @@ export class CalibrationStateService {
     }))
   }
 }
-

@@ -91,7 +91,8 @@ describe('Solver parity with fSpy .fspy files (2VP)', () => {
         savedState.calibrationSettings2VP,
         savedState.controlPointsStateBase,
         savedState.controlPointsState2VP,
-        imageState
+        imageState,
+        Solver.DEFAULT_CAMERA_DISTANCE_SCALE
       )
 
       if (expected === null) {

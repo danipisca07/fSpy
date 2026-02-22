@@ -1,12 +1,12 @@
 import { Component, signal, computed } from '@angular/core'
-import { NgIf } from '@angular/common'
+import { NgIf, DecimalPipe } from '@angular/common'
 
-import { CalibratorComponent, CameraParameters } from 'fspy-calibrator'
+import { CalibratorComponent, CameraParameters, ThreeCameraConfig } from 'fspy-calibrator'
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [NgIf, CalibratorComponent],
+  imports: [NgIf, DecimalPipe, CalibratorComponent],
   styleUrl: './app.css',
   template: `
     <div class="demo-root">
@@ -19,9 +19,17 @@ import { CalibratorComponent, CameraParameters } from 'fspy-calibrator'
             class="toolbar-button"
             type="button"
             [disabled]="!hasCalibration()"
-            (click)="onDownloadJson()"
+            (click)="onDownloadCalibration()"
           >
-            Download JSON
+            ↓ CameraParameters
+          </button>
+          <button
+            class="toolbar-button"
+            type="button"
+            [disabled]="!hasThreeConfig()"
+            (click)="onDownloadThreeConfig()"
+          >
+            ↓ ThreeCameraConfig
           </button>
           <input
             #fileInput
@@ -32,6 +40,18 @@ import { CalibratorComponent, CameraParameters } from 'fspy-calibrator'
           />
         </div>
         <div class="toolbar-right">
+          <div class="slider-group">
+            <label>Camera Distance Scale</label>
+            <input
+              type="range"
+              min="0.1"
+              max="1000"
+              step="0.1"
+              [value]="cameraDistanceScale()"
+              (input)="onScaleChange($event)"
+            />
+            <span class="val">{{ cameraDistanceScale() | number: '1.1-1' }}</span>
+          </div>
           <span
             class="status-badge"
             [class.status-valid]="hasCalibration()"
@@ -47,7 +67,9 @@ import { CalibratorComponent, CameraParameters } from 'fspy-calibrator'
           <fspy-calibrator
             class="calibrator-host"
             [imageUrl]="imageUrl()"
+            [cameraDistanceScale]="cameraDistanceScale()"
             (calibrationChange)="onCalibrationChange($event)"
+            (threeCameraChange)="onThreeCameraChange($event)"
           >
           </fspy-calibrator>
         </section>
@@ -64,9 +86,12 @@ import { CalibratorComponent, CameraParameters } from 'fspy-calibrator'
 })
 export class App {
   imageUrl = signal<string | null>(null)
+  cameraDistanceScale = signal(10)
   currentCalibration = signal<CameraParameters | null>(null)
+  currentThreeConfig = signal<ThreeCameraConfig | null>(null)
 
   readonly hasCalibration = computed(() => this.currentCalibration() !== null)
+  readonly hasThreeConfig = computed(() => this.currentThreeConfig() !== null)
   readonly statusText = computed(() => (this.hasCalibration() ? 'Valid' : 'Null'))
 
   onLoadImageClick(input: HTMLInputElement) {
@@ -96,18 +121,47 @@ export class App {
     this.currentCalibration.set(value)
   }
 
-  onDownloadJson() {
+  onThreeCameraChange(value: ThreeCameraConfig | null) {
+    this.currentThreeConfig.set(value)
+  }
+
+  onScaleChange(event: Event) {
+    const input = event.target as HTMLInputElement
+    const value = parseFloat(input.value)
+    if (!Number.isNaN(value)) {
+      this.cameraDistanceScale.set(value)
+    }
+  }
+
+  onDownloadCalibration() {
     const calibration = this.currentCalibration()
     if (!calibration) {
       return
     }
     const json = JSON.stringify(calibration, null, 2)
-    const blob = new Blob([json], { type: 'application/json' })
+    const blob = new Blob([json, '\n'], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
 
     const a = document.createElement('a')
     a.href = url
     a.download = 'calibration.json'
+    a.click()
+
+    URL.revokeObjectURL(url)
+  }
+
+  onDownloadThreeConfig() {
+    const config = this.currentThreeConfig()
+    if (!config) {
+      return
+    }
+    const json = JSON.stringify(config, null, 2)
+    const blob = new Blob([json, '\n'], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'three-camera-config.json'
     a.click()
 
     URL.revokeObjectURL(url)
