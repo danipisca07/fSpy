@@ -1,0 +1,11 @@
+<div #stageContainer class="stage-container"></div>
+<div
+  *ngIf="magnifyingGlassVisible"
+  class="magnifying-glass"
+  [ngStyle]="magnifyingGlassOuterStyle"
+>
+  <div class="magnifying-glass-inner" [ngStyle]="magnifyingGlassInnerStyle"></div>
+  <div class="magnifying-glass-crosshair-horizontal"></div>
+  <div class="magnifying-glass-crosshair-vertical"></div>
+</div>
+
