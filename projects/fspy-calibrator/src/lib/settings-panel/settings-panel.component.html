@@ -1,0 +1,119 @@
+<div class="settings-panel">
+  <div class="settings-group">
+    <label class="field-label">Number of vanishing points</label>
+    <select class="select-input" disabled>
+      <option value="2">2</option>
+    </select>
+  </div>
+
+  <div class="settings-group">
+    <label class="field-label">VP1 axis</label>
+    <select
+      class="select-input"
+      [value]="calibrationSettingsBase.firstVanishingPointAxis"
+      (change)="onVp1AxisChange($any($event.target).value)"
+    >
+      <option *ngFor="let option of axisOptions" [value]="option.value">
+        {{ option.label }}
+      </option>
+    </select>
+  </div>
+
+  <div class="settings-group">
+    <label class="field-label">VP2 axis</label>
+    <select
+      class="select-input"
+      [value]="calibrationSettingsBase.secondVanishingPointAxis"
+      (change)="onVp2AxisChange($any($event.target).value)"
+    >
+      <option *ngFor="let option of axisOptions" [value]="option.value">
+        {{ option.label }}
+      </option>
+    </select>
+  </div>
+
+  <div class="settings-group">
+    <label class="field-label">Reference distance axis</label>
+    <select
+      class="select-input"
+      [value]="referenceDistanceAxisOptionValue"
+      (change)="onReferenceAxisChange($any($event.target).value)"
+    >
+      <option *ngFor="let option of referenceAxisOptions" [value]="option.value">
+        {{ option.label }}
+      </option>
+    </select>
+  </div>
+
+  <div class="settings-group" *ngIf="isReferenceDistanceEnabled">
+    <label class="field-label">Reference distance value</label>
+    <input
+      class="text-input"
+      type="number"
+      [value]="calibrationSettingsBase.referenceDistance"
+      (input)="onReferenceDistanceValueChange($any($event.target).value)"
+    />
+  </div>
+
+  <div class="settings-group" *ngIf="isReferenceDistanceEnabled">
+    <label class="field-label">Reference distance unit</label>
+    <select
+      class="select-input"
+      [value]="calibrationSettingsBase.referenceDistanceUnit"
+      (change)="onReferenceDistanceUnitChange($any($event.target).value)"
+    >
+      <option *ngFor="let option of referenceDistanceUnitOptions" [value]="option.value">
+        {{ option.label }}
+      </option>
+    </select>
+  </div>
+
+  <div class="settings-group">
+    <label class="field-label">Principal point mode</label>
+    <select
+      class="select-input"
+      [value]="calibrationSettings2VP.principalPointMode"
+      (change)="onPrincipalPointModeChange($any($event.target).value)"
+    >
+      <option [value]="PrincipalPointMode2VP.Default">Image midpoint</option>
+      <option [value]="PrincipalPointMode2VP.Manual">Manual</option>
+      <option [value]="PrincipalPointMode2VP.FromThirdVanishingPoint">From 3rd vanishing point</option>
+    </select>
+  </div>
+
+  <div class="settings-group checkbox-group">
+    <label class="checkbox-label">
+      <input
+        type="checkbox"
+        [checked]="calibrationSettings2VP.quadModeEnabled"
+        (change)="onRectangleModeChange($any($event.target).checked)"
+      />
+      Rectangle mode
+    </label>
+  </div>
+
+  <div class="settings-group">
+    <label class="field-label">3D guide</label>
+    <select
+      class="select-input"
+      [value]="globalSettings.overlay3DGuide"
+      (change)="onOverlayGuideChange($any($event.target).value)"
+    >
+      <option *ngFor="let option of overlayGuideOptions" [value]="option.value">
+        {{ option.label }}
+      </option>
+    </select>
+  </div>
+
+  <div class="settings-group checkbox-group">
+    <label class="checkbox-label">
+      <input
+        type="checkbox"
+        [checked]="isDimImageChecked"
+        (change)="onDimImageChange($any($event.target).checked)"
+      />
+      Dim image
+    </label>
+  </div>
+</div>
+

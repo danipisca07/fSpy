@@ -1,0 +1,127 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+.demo-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #111317;
+  color: #e0e4ee;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  background-color: #1b1f26;
+  border-bottom: 1px solid #242a35;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+}
+
+.toolbar-button {
+  padding: 0.35rem 0.9rem;
+  border-radius: 4px;
+  border: 1px solid #3a4354;
+  background-color: #252b36;
+  color: #f5f7ff;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.toolbar-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.toolbar-button:not(:disabled):hover {
+  background-color: #303746;
+}
+
+.file-input {
+  display: none;
+}
+
+.status-badge {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  border: 1px solid #3a4354;
+}
+
+.status-valid {
+  background-color: rgba(46, 160, 67, 0.15);
+  color: #5bd679;
+  border-color: #2ea043;
+}
+
+.status-null {
+  background-color: rgba(201, 60, 60, 0.15);
+  color: #ff7b7b;
+  border-color: #c93c3c;
+}
+
+.main-layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.calibrator-container {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.calibrator-host {
+  flex: 1;
+  min-width: 0;
+}
+
+.json-panel {
+  width: 280px;
+  max-width: 320px;
+  border-left: 1px solid #242a35;
+  background-color: #151821;
+  display: flex;
+  flex-direction: column;
+}
+
+.json-panel-header {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #242a35;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #a9b3c7;
+}
+
+.json-content {
+  flex: 1;
+  margin: 0;
+  padding: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  overflow: auto;
+  color: #e0e4ee;
+  background-color: #151821;
+}

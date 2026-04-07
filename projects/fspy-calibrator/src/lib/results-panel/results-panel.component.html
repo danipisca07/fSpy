@@ -1,0 +1,239 @@
+<div class="results-panel">
+  <div class="panel-section" *ngIf="hasImageLoaded; else noImage">
+    <div class="panel-group-title">Errors / warnings</div>
+
+    <div *ngIf="hasErrors; else okStatus">
+      <ul class="message-list error-list">
+        <li *ngFor="let message of solverResult.errors">
+          {{ message }}
+        </li>
+      </ul>
+    </div>
+
+    <ng-template #okStatus>
+      <div *ngIf="!hasWarnings" class="ok-badge">
+        {{ okBadgeText }}
+      </div>
+      <ul *ngIf="hasWarnings" class="message-list warning-list">
+        <li *ngFor="let message of solverResult.warnings">
+          {{ message }}
+        </li>
+      </ul>
+    </ng-template>
+  </div>
+
+  <ng-template #noImage>
+    <div class="panel-section">
+      <div class="panel-group-title">Status</div>
+      <div class="no-image-text">No image loaded</div>
+    </div>
+  </ng-template>
+
+  <div *ngIf="isResultValid" class="panel-section bottom-border">
+    <div class="panel-group-title">Image</div>
+    <div class="table-row">
+      <div class="table-title">Width</div>
+      <div class="table-value">
+        {{ imageState.width }}
+        <button class="copy-button" (click)="copyText('' + imageState.width)">Copy</button>
+      </div>
+    </div>
+    <div class="table-row last-row">
+      <div class="table-title">Height</div>
+      <div class="table-value">
+        {{ imageState.height }}
+        <button class="copy-button" (click)="copyText('' + imageState.height)">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isResultValid" class="panel-section bottom-border">
+    <div class="panel-group-title">Field of view</div>
+    <div class="toggle-row">
+      <label class="toggle-label">
+        <input
+          type="radio"
+          name="fovFormat"
+          [value]="FieldOfViewFormat.Degrees"
+          [checked]="resultDisplaySettings.fieldOfViewFormat === FieldOfViewFormat.Degrees"
+          (change)="onFieldOfViewFormatChange($any($event.target).value)"
+        />
+        Degrees
+      </label>
+      <label class="toggle-label">
+        <input
+          type="radio"
+          name="fovFormat"
+          [value]="FieldOfViewFormat.Radians"
+          [checked]="resultDisplaySettings.fieldOfViewFormat === FieldOfViewFormat.Radians"
+          (change)="onFieldOfViewFormatChange($any($event.target).value)"
+        />
+        Radians
+      </label>
+    </div>
+    <div class="table-row first-row">
+      <div class="table-title">Horizontal</div>
+      <div class="table-value">
+        {{ horizontalFieldOfView }}
+        <button class="copy-button" (click)="copyText('' + horizontalFieldOfView)">Copy</button>
+      </div>
+    </div>
+    <div class="table-row last-row">
+      <div class="table-title">Vertical</div>
+      <div class="table-value">
+        {{ verticalFieldOfView }}
+        <button class="copy-button" (click)="copyText('' + verticalFieldOfView)">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isResultValid && cameraPosition as pos" class="panel-section bottom-border">
+    <div class="panel-group-title">Camera position</div>
+    <div class="table-row first-row">
+      <div class="table-title">x</div>
+      <div class="table-value">
+        {{ pos.x }}
+        <button class="copy-button" (click)="copyText('' + pos.x)">Copy</button>
+      </div>
+    </div>
+    <div class="table-row">
+      <div class="table-title">y</div>
+      <div class="table-value">
+        {{ pos.y }}
+        <button class="copy-button" (click)="copyText('' + pos.y)">Copy</button>
+      </div>
+    </div>
+    <div class="table-row last-row">
+      <div class="table-title">z</div>
+      <div class="table-value">
+        {{ pos.z }}
+        <button class="copy-button" (click)="copyText('' + pos.z)">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isResultValid && orientationComponents as orient" class="panel-section bottom-border">
+    <div class="panel-group-title">Camera orientation</div>
+    <div class="toggle-row">
+      <label class="toggle-label">
+        <input
+          type="radio"
+          name="orientationFormat"
+          [value]="OrientationFormat.AxisAngleDegrees"
+          [checked]="resultDisplaySettings.orientationFormat === OrientationFormat.AxisAngleDegrees"
+          (change)="onOrientationFormatChange($any($event.target).value)"
+        />
+        Axis angle (degrees)
+      </label>
+      <label class="toggle-label">
+        <input
+          type="radio"
+          name="orientationFormat"
+          [value]="OrientationFormat.AxisAngleRadians"
+          [checked]="resultDisplaySettings.orientationFormat === OrientationFormat.AxisAngleRadians"
+          (change)="onOrientationFormatChange($any($event.target).value)"
+        />
+        Axis angle (radians)
+      </label>
+      <label class="toggle-label">
+        <input
+          type="radio"
+          name="orientationFormat"
+          [value]="OrientationFormat.Quaterion"
+          [checked]="resultDisplaySettings.orientationFormat === OrientationFormat.Quaterion"
+          (change)="onOrientationFormatChange($any($event.target).value)"
+        />
+        Quaternion
+      </label>
+    </div>
+
+    <div class="table-row first-row">
+      <div class="table-title">x</div>
+      <div class="table-value">
+        {{ orient.x }}
+        <button class="copy-button" (click)="copyText('' + orient.x)">Copy</button>
+      </div>
+    </div>
+    <div class="table-row">
+      <div class="table-title">y</div>
+      <div class="table-value">
+        {{ orient.y }}
+        <button class="copy-button" (click)="copyText('' + orient.y)">Copy</button>
+      </div>
+    </div>
+    <div class="table-row">
+      <div class="table-title">z</div>
+      <div class="table-value">
+        {{ orient.z }}
+        <button class="copy-button" (click)="copyText('' + orient.z)">Copy</button>
+      </div>
+    </div>
+    <div class="table-row last-row">
+      <div class="table-title">{{ orient.labelW }}</div>
+      <div class="table-value">
+        {{ orient.w }}
+        <button class="copy-button" (click)="copyText('' + orient.w)">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isResultValid && principalPointDisplay as pp" class="panel-section bottom-border">
+    <div class="panel-group-title">Principal point</div>
+    <div class="toggle-row">
+      <label class="toggle-label">
+        <input
+          type="radio"
+          name="principalPointFormat"
+          [value]="PrincipalPointFormat.Absolute"
+          [checked]="resultDisplaySettings.principalPointFormat === PrincipalPointFormat.Absolute"
+          (change)="onPrincipalPointFormatChange($any($event.target).value)"
+        />
+        Absolute
+      </label>
+      <label class="toggle-label">
+        <input
+          type="radio"
+          name="principalPointFormat"
+          [value]="PrincipalPointFormat.Relative"
+          [checked]="resultDisplaySettings.principalPointFormat === PrincipalPointFormat.Relative"
+          (change)="onPrincipalPointFormatChange($any($event.target).value)"
+        />
+        Relative
+      </label>
+    </div>
+    <div class="table-row first-row">
+      <div class="table-title">x</div>
+      <div class="table-value">
+        {{ pp.x }}
+        <button class="copy-button" (click)="copyText('' + pp.x)">Copy</button>
+      </div>
+    </div>
+    <div class="table-row last-row">
+      <div class="table-title">y</div>
+      <div class="table-value">
+        {{ pp.y }}
+        <button class="copy-button" (click)="copyText('' + pp.y)">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isResultValid" class="panel-section bottom-border">
+    <div class="panel-group-title">Focal length</div>
+    <label class="toggle-label">
+      <input
+        type="checkbox"
+        [checked]="resultDisplaySettings.displayAbsoluteFocalLength"
+        (change)="onDisplayAbsoluteFocalLengthChange($any($event.target).checked)"
+      />
+      Show relative focal length
+    </label>
+
+    <div *ngIf="resultDisplaySettings.displayAbsoluteFocalLength && relativeFocalLength !== null" class="table-row">
+      <div class="table-title">Relative focal length</div>
+      <div class="table-value">
+        {{ relativeFocalLength }}
+        <button class="copy-button" (click)="copyText('' + relativeFocalLength)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div>

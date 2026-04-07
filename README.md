@@ -1,49 +1,85 @@
-## What is this?
+## fSpy Angular Workspace
 
-fSpy is an open source, cross platform app for still image camera matching. See [fspy.io](https://fspy.io) for more info. The source code is available under the GPL license.
+[![Demo GIF](docs/demo.gif)](docs/demo.gif)
 
-![fSpy screenshot](screenshot.jpg)
+This directory contains the Angular of fSpy camera calibration matching electron app. It targets Angular 21 and TypeScript ES2020 with strict type checking.
 
-## Backstory
+The workspace is configured as a multi-project setup:
 
-Once upon a time I wrote BLAM, a [Blender](https://blender.org) add-on for still image camera calibration that, despite its clunky UI, has gained some popularity in the Blender community. fSpy is an attempt to bring BLAM's functionality to a wider audience in the form of a stand alone app.
+- A reusable calibration library
+- A demo application that exercises the library API
 
-## Using the computed camera parameters in other applications
+## Features
 
-In theory, camera parameters computed by fSpy could be used in any application that has a notion of a 3D camera and provides some way of setting the camera parameters. If you're a Blender user, have a look at the [offical fSpy importer add-on](https://github.com/stuffmatic/fSpy-Blender). If you're using an application without a dedicated importer, you may still be able to manually copy the camera parameters from fSpy.
+- **Full 2VP Calibration** (control points, reference distance, origin, 3D overlays)
+- **All Principal Point Modes** from fSpy: Image midpoint, Manual, From 3rd VP
+- **Direct Three.js Export**: `threeCameraChange` output with `ThreeCameraConfig` (FOV in degrees, Y-up matrix, aspect, near/far) + `applyThreeCameraConfig(camera, config)` helper
+- **Rectangle Mode** for simplified calibration
+- **Parity Tests** against original .fspy files
+- Locked to **2 Vanishing Points** — 1VP not supported (yet)
 
-Interested in writing an importer for your favorite application? Then the [fSpy project file format spec](https://github.com/stuffmatic/fSpy/blob/develop/project_file_format.md) is a good starting point.
+## Projects
 
+- Library: `fspy-calibrator`
+  - Location: `projects/fspy-calibrator/`
+  - Build command:
+    - From root:
+      - `ng build fspy-calibrator`
+  - Output: `dist/fspy-calibrator/`
 
-## Building and running
+- Demo application: `demo`
+  - Location: `projects/demo/`
+  - Development server command:
+    - From root:
+      - `ng serve demo`
+  - Default URL: `http://localhost:4200/`
 
-The following instructions are for developers. If you just want to run the app, [download the latest executable for your platform](https://github.com/stuffmatic/fSpy/releases).
+## Getting started
 
-fSpy is written in [Typescript](https://www.typescriptlang.org) using [Electron](https://electronjs.org), [React](https://reactjs.org) and [Redux](https://redux.js.org). [Visual Studio Code](https://code.visualstudio.com) is recommended for a pleasant editing experience.
+From the repository root:
 
-To install necessary dependencies, run
+1. Install dependencies (first time only):
+   - `npm install`
+2. Run the demo application:
+   - `ng serve demo`
 
+After the server starts, open `http://localhost:4200/` in a browser. The page reloads automatically when you change source files.
+
+## Library usage
+
+The `fspy-calibrator` project is published as a buildable Angular library. Its compiled output lives under `dist/fspy-calibrator/` after running `ng build fspy-calibrator`.
+
+## Public API (`fspy-calibrator`)
+
+```typescript
+<fspy-calibrator
+  [imageUrl]="imageSrc"
+  [cameraDistanceScale]="10"
+  (calibrationChange)="onCalibration($event)"
+  (threeCameraChange)="applyToThreeJs($event)">
+</fspy-calibrator>
 ```
-yarn
-```
 
-The `src` folder contains two subfolders `main` and `gui`, containing code for the [Electron main and renderer processes](https://electronjs.org/docs/tutorial/application-architecture) respectively.
+- `imageUrl: string | null` — URL or dataURL
+- `cameraDistanceScale: number` — camera distance scale (default 10)
+- `calibrationChange: CameraParameters | null` — raw fSpy output
+- `threeCameraChange: ThreeCameraConfig | null` — Three.js ready
 
-Here's how to run the app in development mode
+See demo for full example.
 
-1. Run `yarn dev-server` in a separate terminal tab to start the dev server
-2. Run `yarn build-dev` to build both the main and GUI code. This build step is needed to generate main process code used to start up the app.
-3. Run `yarn electron-dev` in a separate terminal tab to start an Electron instance which uses the dev server to provide automatic reloading on GUI code changes.
+## Reference to Original fSpy
 
-⚠️ The current build process is not ideal. For example, it lacks support for live reloading on main process code changes. Changes to main process code require a manual rebuild, i.e steps 2-3, in order to show up in the app.
+For all usage, UI flows and math: see [official fSpy docs](https://fspy.io) and [original repo](https://github.com/stuffmatic/fSpy). This port faithfully replicates the 2VP workflow.
 
+## Technical doc
 
-## Creating binaries for distribution
+See [ARCHITECTURE.md](docs/ARCHITECTURE.md) file for more implementation details.
+See [API.md](docs/API.md) file for more details on how to use the angular component.
 
-To create executables for distribution, run
+## Contributions
 
-```
-yarn dist
-```
+Bug reports or missing features (e.g. 1VP)? Feel free to open a PR — all contributions are welcome.
 
-which invokes [Electron builder](https://github.com/electron-userland/electron-builder).
+## License
+
+GPL-3.0, as original fSpy.
